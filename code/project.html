@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StyleSense — AI Fashion Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --ivory: #FAF7F2;
+    --charcoal: #1A1A18;
+    --warm-black: #0D0D0B;
+    --gold: #C9A84C;
+    --gold-light: #E8D08A;
+    --muted: #8A8070;
+    --blush: #E8D5C4;
+    --sage: #8A9E8A;
+    --border: rgba(26,26,24,0.12);
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'Cormorant Garamond', serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--charcoal);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.7;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--charcoal);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 6px; height: 6px; background: var(--gold); }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 52px; height: 52px; }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    padding: 28px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(245,240,232,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.8s ease both;
+  }
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform:none; } }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--charcoal);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 44px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .nav-links a:hover { color: var(--charcoal); }
+
+  .nav-cta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    cursor: none;
+    transition: background 0.3s, color 0.3s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--charcoal); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 100px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    padding: 80px 60px 80px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.3s ease both;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 6vw, 88px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    color: var(--charcoal);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s ease both;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 440px;
+    line-height: 1.75;
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s ease both;
+  }
+
+  .btn-primary {
+    padding: 18px 44px;
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.77,0,0.175,1);
+    z-index: -1;
+  }
+  .btn-primary:hover { color: var(--charcoal); }
+  .btn-primary:hover::after { transform: none; }
+
+  .btn-outline {
+    padding: 18px 44px;
+    background: transparent;
+    color: var(--charcoal);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid var(--charcoal);
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-outline:hover { background: var(--charcoal); color: var(--cream); }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeIn 1.2s 0.6s ease both;
+  }
+
+  .hero-visual {
+    width: 100%;
+    height: 100%;
+    min-height: 600px;
+    background: var(--charcoal);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Fashion illustration via CSS */
+  .fashion-figure {
+    position: relative;
+    width: 280px;
+    height: 480px;
+    z-index: 2;
+  }
+
+  /* Floating cards */
+  .float-card {
+    position: absolute;
+    background: rgba(245,240,232,0.95);
+    backdrop-filter: blur(10px);
+    padding: 16px 20px;
+    z-index: 10;
+  }
+  .float-card-1 {
+    top: 18%;
+    right: -20px;
+    width: 200px;
+    animation: float1 5s ease-in-out infinite;
+  }
+  .float-card-2 {
+    bottom: 22%;
+    left: -20px;
+    width: 180px;
+    animation: float2 6s ease-in-out infinite;
+  }
+  @keyframes float1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
+
+  .float-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .float-text {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--charcoal);
+    line-height: 1.3;
+  }
+  .float-sub {
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Abstract fashion art in hero */
+  .art-circles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .art-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+  .art-circle:nth-child(1) { width: 600px; height:600px; top:-200px; right:-200px; animation: spin 30s linear infinite; }
+  .art-circle:nth-child(2) { width: 400px; height:400px; bottom:-100px; left:-100px; animation: spin 20s linear infinite reverse; }
+  .art-circle:nth-child(3) { width: 200px; height:200px; top:50%; left:40%; animation: spin 15s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Dress silhouette */
+  .dress-silhouette {
+    width: 200px;
+    height: 360px;
+    position: relative;
+  }
+  .dress-body {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 280px;
+    background: linear-gradient(160deg, #C9A84C 0%, #8A7040 60%, #5A4A28 100%);
+    clip-path: polygon(30% 0%, 70% 0%, 85% 20%, 100% 100%, 0% 100%, 15% 20%);
+  }
+  .dress-top {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 140px;
+    background: linear-gradient(160deg, #E8D08A 0%, #C9A84C 100%);
+    clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    z-index: 2;
+  }
+  .mannequin-head {
+    width: 50px; height: 60px;
+    background: #2A2A22;
+    border-radius: 50% 50% 45% 45%;
+    position: absolute;
+    top: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .mannequin-neck {
+    width: 16px; height: 24px;
+    background: #2A2A22;
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .ai-tag {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+    opacity: 0.7;
+  }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    background: var(--charcoal);
+    padding: 18px 0;
+    overflow: hidden;
+    border-top: 1px solid rgba(201,168,76,0.3);
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 22s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    padding: 0 40px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .marquee-item::after {
+    content: '✦';
+    color: var(--gold);
+    opacity: 0.8;
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ── SECTIONS ── */
+  section { padding: 120px 60px; }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--charcoal);
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    background: var(--ivory);
+    position: relative;
+    overflow: hidden;
+  }
+  .how-section::before {
+    content: 'HOW';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: var(--font-display);
+    font-size: 180px;
+    font-weight: 900;
+    color: rgba(26,26,24,0.04);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .how-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 80px;
+    align-items: end;
+  }
+  .how-desc {
+    font-size: 19px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.8;
+    align-self: end;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .step-card {
+    background: var(--cream);
+    padding: 52px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .step-card:hover { transform: translateY(-8px); z-index: 2; }
+  .step-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .step-card:hover::before { transform: scaleX(1); }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 900;
+    color: rgba(26,26,24,0.06);
+    line-height: 1;
+    margin-bottom: 24px;
+    letter-spacing: -0.04em;
+  }
+  .step-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 14px;
+  }
+  .step-desc {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── FEATURES ── */
+  .features-section {
+    background: var(--charcoal);
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .features-section .section-title { color: var(--cream); }
+
+  .features-bg-text {
+    position: absolute;
+    left: -30px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    font-family: var(--font-display);
+    font-size: 220px;
+    font-weight: 900;
+    color: rgba(245,240,232,0.03);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .features-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 64px;
+  }
+
+  .features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .feature-item {
+    padding: 28px 32px;
+    background: rgba(245,240,232,0.04);
+    border-left: 2px solid transparent;
+    cursor: none;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .feature-item.active,
+  .feature-item:hover {
+    background: rgba(201,168,76,0.1);
+    border-left-color: var(--gold);
+  }
+
+  .feature-item-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .feature-icon { font-size: 20px; }
+  .feature-name {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .feature-brief {
+    font-size: 14px;
+    color: rgba(245,240,232,0.5);
+    font-weight: 300;
+    padding-left: 36px;
+  }
+
+  .feature-showcase {
+    position: sticky;
+    top: 140px;
+    background: rgba(245,240,232,0.05);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 44px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: all 0.4s ease;
+  }
+
+  .showcase-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .showcase-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .showcase-desc {
+    font-size: 17px;
+    color: rgba(245,240,232,0.6);
+    font-weight: 300;
+    line-height: 1.75;
+    margin-bottom: 32px;
+  }
+  .showcase-preview {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 20px 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--gold-light);
+    line-height: 1.8;
+    border-radius: 2px;
+  }
+
+  /* ── STATS ── */
+  .stats-section {
+    background: var(--blush);
+    padding: 80px 60px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .stat-card {
+    background: var(--cream);
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 40px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--charcoal);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 24px 0 12px;
+  }
+  .stat-num span { color: var(--gold); }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials-section { background: var(--ivory); }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 64px;
+  }
+  .testimonial-card {
+    background: var(--cream);
+    padding: 48px 40px;
+    position: relative;
+    transition: transform 0.4s ease;
+  }
+  .testimonial-card:hover { transform: translateY(-6px); }
+  .testimonial-card:nth-child(2) { transform: translateY(30px); }
+  .testimonial-card:nth-child(2):hover { transform: translateY(22px); }
+
+  .quote-mark {
+    font-family: var(--font-display);
+    font-size: 80px;
+    color: var(--gold);
+    line-height: 0.5;
+    opacity: 0.4;
+    margin-bottom: 24px;
+    display: block;
+  }
+  .testimonial-text {
+    font-size: 17px;
+    font-style: italic;
+    color: var(--charcoal);
+    line-height: 1.8;
+    font-weight: 400;
+    margin-bottom: 28px;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .author-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+  .author-name {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+  .author-title {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── TECH ── */
+  .tech-section { background: var(--cream); }
+  .tech-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-top: 64px;
+    align-items: start;
+  }
+  .tech-desc {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 36px;
+  }
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .tech-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 8px 18px;
+    background: var(--charcoal);
+    color: var(--cream);
+  }
+  .tech-pill.gold {
+    background: var(--gold);
+    color: var(--charcoal);
+  }
+
+  .code-block {
+    background: var(--warm-black);
+    padding: 36px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .code-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .code-dots {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .code-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .code-dot:nth-child(1) { background: #FF5F57; }
+  .code-dot:nth-child(2) { background: #FFBD2E; }
+  .code-dot:nth-child(3) { background: #28C840; }
+  .code-content {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 2;
+    color: rgba(245,240,232,0.7);
+  }
+  .code-kw { color: #C9A84C; }
+  .code-fn { color: #88C0D0; }
+  .code-str { color: #A3BE8C; }
+  .code-cm { color: rgba(245,240,232,0.3); font-style: italic; }
+  .code-num { color: #B48EAD; }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: var(--charcoal);
+    padding: 120px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+  .cta-section .section-label { justify-content: center; }
+  .cta-section .section-label::before { display: none; }
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5vw, 76px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    margin: 24px auto 20px;
+    max-width: 760px;
+  }
+  .cta-title em { font-style: italic; color: var(--gold); }
+  .cta-sub {
+    font-size: 19px;
+    color: rgba(245,240,232,0.5);
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto 52px;
+    line-height: 1.7;
+  }
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  .cta-btn {
+    padding: 20px 52px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .cta-btn-primary {
+    background: var(--gold);
+    color: var(--charcoal);
+    border: 1px solid var(--gold);
+  }
+  .cta-btn-primary:hover { background: var(--gold-light); border-color: var(--gold-light); }
+  .cta-btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid rgba(245,240,232,0.3);
+  }
+  .cta-btn-ghost:hover { border-color: var(--cream); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--warm-black);
+    padding: 60px 60px 40px;
+    color: rgba(245,240,232,0.4);
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid rgba(245,240,232,0.08);
+  }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 16px;
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-tagline {
+    font-size: 15px;
+    color: rgba(245,240,232,0.4);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 240px;
+  }
+  .footer-col-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a {
+    font-size: 15px;
+    color: rgba(245,240,232,0.5);
+    text-decoration: none;
+    transition: color 0.25s;
+    font-weight: 300;
+  }
+  .footer-links a:hover { color: var(--cream); }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    nav { padding: 24px 32px; }
+    .nav-links { display: none; }
+    section { padding: 80px 32px; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-right { min-height: 400px; }
+    .hero-left { padding: 60px 32px; }
+    .how-header { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .features-layout { grid-template-columns: 1fr; }
+    .feature-showcase { position: relative; top: 0; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .testimonial-card:nth-child(2) { transform: none; }
+    .tech-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .cta-actions { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#" class="nav-logo">Style<span>Sense</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#tech">Technology</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Get Started</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Generative AI × Fashion</div>
+    <h1 class="hero-title">
+      Your Personal<br><em>AI Stylist</em><br>Awaits.
+    </h1>
+    <p class="hero-sub">StyleSense transforms your wardrobe into an intelligent fashion system — personalized outfit curation powered by Claude AI.</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Start Styling</a>
+      <a href="#how" class="btn-outline">Learn More</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="art-circles">
+        <div class="art-circle"></div>
+        <div class="art-circle"></div>
+        <div class="art-circle"></div>
+      </div>
+      <div class="fashion-figure">
+        <div class="dress-silhouette" style="margin:auto; position:relative;">
+          <div class="mannequin-neck"></div>
+          <div class="mannequin-head"></div>
+          <div class="dress-top"></div>
+          <div class="dress-body"></div>
+          <div class="ai-tag">✦ AI Styled ✦</div>
+        </div>
+      </div>
+
+      <div class="float-card float-card-1">
+        <div class="float-label">✦ AI Insight</div>
+        <div class="float-text">Camel tones suit your warm palette</div>
+        <div class="float-sub">Color theory match: 96%</div>
+      </div>
+
+      <div class="float-card float-card-2">
+        <div class="float-label">✦ Outfit Score</div>
+        <div class="float-text">Work-ready look</div>
+        <div class="float-sub">9.2 / 10 ⭐</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Outfit Recommendations</span>
+    <span class="marquee-item">Color Palette Analysis</span>
+    <span class="marquee-item">Wardrobe Management</span>
+    <span class="marquee-item">Capsule Wardrobe Builder</span>
+    <span class="marquee-item">Trend Analysis</span>
+    <span class="marquee-item">Style Critique</span>
+    <span class="marquee-item">Shopping Guides</span>
+    <span class="marquee-item">Gap Analysis</span>
+    <span class="marquee-item">Outfit Recommendations</span>
+    <span class="marquee-item">Color Palette Analysis</span>
+    <span class="marquee-item">Wardrobe Management</span>
+    <span class="marquee-item">Capsule Wardrobe Builder</span>
+    <span class="marquee-item">Trend Analysis</span>
+    <span class="marquee-item">Style Critique</span>
+    <span class="marquee-item">Shopping Guides</span>
+    <span class="marquee-item">Gap Analysis</span>
+  </div>
+</div>
+
+<!-- How It Works -->
+<section class="how-section" id="how">
+  <div class="how-header">
+    <div>
+      <div class="section-label reveal">Process</div>
+      <h2 class="section-title reveal reveal-delay-1">How <em>StyleSense</em><br>works for you</h2>
+    </div>
+    <p class="how-desc reveal reveal-delay-2">StyleSense combines deep profile learning, wardrobe intelligence, and Claude's generative AI to deliver fashion advice that feels like it came from a private stylist who knows you perfectly.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">01</div>
+      <span class="step-icon">👤</span>
+      <div class="step-title">Build Your Profile</div>
+      <p class="step-desc">Tell StyleSense about your body type, style preferences, color palette, occasions, budget, and climate. Your unique fashion DNA is captured in full.</p>
+    </div>
+    <div class="step-card reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <span class="step-icon">👚</span>
+      <div class="step-title">Catalog Your Wardrobe</div>
+      <p class="step-desc">Add your clothing items with rich metadata — colors, materials, seasons, and occasions. StyleSense tracks what you own and how often you wear it.</p>
+    </div>
+    <div class="step-card reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <span class="step-icon">✨</span>
+      <div class="step-title">Get AI Recommendations</div>
+      <p class="step-desc">Claude AI synthesizes your profile and wardrobe to generate hyper-personalized outfit recommendations, style critiques, and shopping guidance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section" id="features">
+  <div class="features-bg-text">FEATURES</div>
+  <div class="section-label reveal" style="color:var(--gold);">Capabilities</div>
+  <h2 class="section-title reveal reveal-delay-1">Nine ways <em>AI</em><br>elevates your style</h2>
+  <div class="features-layout">
+    <div class="features-list" id="featureList">
+      <div class="feature-item active" data-idx="0">
+        <div class="feature-item-header">
+          <span class="feature-icon">👗</span>
+          <span class="feature-name">Outfit Recommendations</span>
+        </div>
+        <p class="feature-brief">Complete head-to-toe looks for any occasion</p>
+      </div>
+      <div class="feature-item" data-idx="1">
+        <div class="feature-item-header">
+          <span class="feature-icon">🎨</span>
+          <span class="feature-name">Color Palette Analysis</span>
+        </div>
+        <p class="feature-brief">Your personal color story, decoded by AI</p>
+      </div>
+      <div class="feature-item" data-idx="2">
+        <div class="feature-item-header">
+          <span class="feature-icon">📦</span>
+          <span class="feature-name">Capsule Wardrobe Builder</span>
+        </div>
+        <p class="feature-brief">Maximize outfits from minimal pieces</p>
+      </div>
+      <div class="feature-item" data-idx="3">
+        <div class="feature-item-header">
+          <span class="feature-icon">🔥</span>
+          <span class="feature-name">Trend Analysis</span>
+        </div>
+        <p class="feature-brief">Season trends filtered for your personal style</p>
+      </div>
+      <div class="feature-item" data-idx="4">
+        <div class="feature-item-header">
+          <span class="feature-icon">🔍</span>
+          <span class="feature-name">Outfit Critique</span>
+        </div>
+        <p class="feature-brief">Rate and improve any look you describe</p>
+      </div>
+      <div class="feature-item" data-idx="5">
+        <div class="feature-item-header">
+          <span class="feature-icon">🛍️</span>
+          <span class="feature-name">Shopping Guides</span>
+        </div>
+        <p class="feature-brief">Targeted buying advice for specific items</p>
+      </div>
+      <div class="feature-item" data-idx="6">
+        <div class="feature-item-header">
+          <span class="feature-icon">📊</span>
+          <span class="feature-name">Wardrobe Gap Analysis</span>
+        </div>
+        <p class="feature-brief">Identify missing pieces and underused gems</p>
+      </div>
+      <div class="feature-item" data-idx="7">
+        <div class="feature-item-header">
+          <span class="feature-icon">💬</span>
+          <span class="feature-name">Conversational Style Chat</span>
+        </div>
+        <p class="feature-brief">Multi-turn AI dialogue with memory</p>
+      </div>
+      <div class="feature-item" data-idx="8">
+        <div class="feature-item-header">
+          <span class="feature-icon">🌿</span>
+          <span class="feature-name">Sustainability Mode</span>
+        </div>
+        <p class="feature-brief">Ethical fashion choices prioritized</p>
+      </div>
+    </div>
+
+    <div class="feature-showcase" id="featureShowcase">
+      <div class="showcase-tag">✦ Feature Preview</div>
+      <div class="showcase-title" id="showcaseTitle">Outfit Recommendations</div>
+      <div class="showcase-desc" id="showcaseDesc">Get complete, head-to-toe outfit suggestions tailored precisely to your body type, occasion, weather, and personal aesthetic — drawing from both your existing wardrobe and new shopping suggestions.</div>
+      <div class="showcase-preview" id="showcasePreview">
+🎯 <strong style="color:var(--gold-light)">Work Presentation Look</strong><br>
+— Camel blazer (your wardrobe: item_0003)<br>
+— White Oxford tucked in (item_0001)<br>
+— Black slim trousers (item_0004)<br>
+— Black ankle boots (item_0007)<br><br>
+<span style="opacity:0.6">🎨 Color story: warm neutrals ground</span><br>
+<span style="opacity:0.6">   the clean white with gold warmth.</span><br>
+<span style="opacity:0.6">💡 Tuck the shirt for polish.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <div class="stat-label">Features</div>
+      <div class="stat-num">9<span>+</span></div>
+      <div class="stat-label">AI-Powered Modules</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-1">
+      <div class="stat-label">Personalization</div>
+      <div class="stat-num">100<span>%</span></div>
+      <div class="stat-label">Tailored to You</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-2">
+      <div class="stat-label">Context Depth</div>
+      <div class="stat-num">15<span>+</span></div>
+      <div class="stat-label">Profile Dimensions</div>
+    </div>
+    <div class="stat-card reveal reveal-delay-3">
+      <div class="stat-label">AI Model</div>
+      <div class="stat-num" style="font-size:36px; letter-spacing:-0.01em;">Claude<span> ✦</span></div>
+      <div class="stat-label">Anthropic's Best</div>
+    </div>
+  </div>
+</div>
+
+<!-- Testimonials -->
+<section class="testimonials-section" id="about">
+  <div class="section-label reveal">Voices</div>
+  <h2 class="section-title reveal reveal-delay-1">What users <em>say</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">StyleSense completely transformed how I get dressed in the morning. The AI actually understands my minimalist aesthetic and never suggests anything that doesn't feel like me.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background: var(--sage);">S</div>
+        <div>
+          <div class="author-name">Sophia Laurent</div>
+          <div class="author-title">Creative Director, Paris</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">The wardrobe gap analysis was eye-opening. I had 60 items and could only make 15 outfits. StyleSense showed me exactly which 8 pieces would triple my options.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background: var(--gold);">M</div>
+        <div>
+          <div class="author-name">Marcus Chen</div>
+          <div class="author-title">Software Engineer, NYC</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">As someone who shops sustainably, the ethics-first mode is perfect. StyleSense recommends slow fashion brands that actually fit my style and budget. Incredible.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background: var(--blush); color: var(--charcoal);">A</div>
+        <div>
+          <div class="author-name">Amara Osei</div>
+          <div class="author-title">Environmental Consultant</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Technology -->
+<section class="tech-section" id="tech">
+  <div class="section-label reveal">Under the Hood</div>
+  <h2 class="section-title reveal reveal-delay-1">Built on <em>intelligence</em>,<br>refined by taste</h2>
+  <div class="tech-grid">
+    <div>
+      <p class="tech-desc reveal reveal-delay-2">StyleSense is powered by Claude (Anthropic) — one of the world's most capable AI models. Rich user profiles and wardrobe metadata are injected as context into every prompt, enabling recommendations that feel genuinely personal rather than generic.</p>
+      <div class="tech-pills reveal reveal-delay-3">
+        <span class="tech-pill gold">Claude AI</span>
+        <span class="tech-pill">Python 3.11+</span>
+        <span class="tech-pill">Anthropic SDK</span>
+        <span class="tech-pill">JSON Persistence</span>
+        <span class="tech-pill">Context Injection</span>
+        <span class="tech-pill">Multi-turn Memory</span>
+        <span class="tech-pill">Dataclasses</span>
+      </div>
+      <div class="reveal reveal-delay-4">
+        <div class="section-label" style="margin-bottom:12px; font-size:10px;">Architecture</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; gap:16px; padding:16px 20px; background:var(--ivory); border-left:3px solid var(--gold);">
+            <span style="font-size:18px;">👤</span>
+            <div>
+              <div style="font-family:var(--font-display);font-size:15px;font-weight:600;">UserProfile</div>
+              <div style="font-size:13px;color:var(--muted);">15+ style dimensions, persistent JSON</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:16px; padding:16px 20px; background:var(--ivory); border-left:3px solid var(--sage);">
+            <span style="font-size:18px;">👚</span>
+            <div>
+              <div style="font-family:var(--font-display);font-size:15px;font-weight:600;">WardrobeManager</div>
+              <div style="font-size:13px;color:var(--muted);">ClothingItem tracking, wear analytics</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:16px; padding:16px 20px; background:var(--ivory); border-left:3px solid var(--blush);">
+            <span style="font-size:18px;">🧠</span>
+            <div>
+              <div style="font-family:var(--font-display);font-size:15px;font-weight:600;">FashionRecommender</div>
+              <div style="font-size:13px;color:var(--muted);">Claude API engine, conversation memory</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="code-block reveal reveal-delay-2">
+      <div class="code-dots">
+        <div class="code-dot"></div>
+        <div class="code-dot"></div>
+        <div class="code-dot"></div>
+      </div>
+      <div class="code-content">
+<span class="code-cm"># StyleSense — FashionRecommender</span>
+
+<span class="code-kw">class</span> <span class="code-fn">FashionRecommender</span>:
+  <span class="code-kw">def</span> <span class="code-fn">get_outfit_recommendation</span>(
+    <span class="code-kw">self</span>,
+    profile_context: <span class="code-fn">str</span>,
+    wardrobe_context: <span class="code-fn">str</span>,
+    occasion: <span class="code-fn">str</span>,
+    weather: <span class="code-fn">Optional</span>[<span class="code-fn">str</span>] = <span class="code-kw">None</span>
+  ) -> <span class="code-fn">str</span>:
+
+    prompt = <span class="code-str">f"""
+    USER PROFILE:
+    {profile_context}
+
+    WARDROBE:
+    {wardrobe_context}
+
+    OCCASION: {occasion}
+    """</span>
+
+    <span class="code-kw">return</span> <span class="code-kw">self</span>._chat(prompt)
+
+<span class="code-cm"># Context-aware · Conversational · Personal</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-bg"></div>
+  <div class="section-label">Begin</div>
+  <h2 class="cta-title">Your wardrobe has<br><em>untapped potential.</em></h2>
+  <p class="cta-sub">StyleSense is open source. Install, configure your API key, and start styling in under two minutes.</p>
+  <div class="cta-actions">
+    <a href="https://github.com" class="cta-btn cta-btn-primary">Download on GitHub</a>
+    <a href="#how" class="cta-btn cta-btn-ghost">View Documentation</a>
+  </div>
+  <div style="margin-top:48px; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; color:rgba(245,240,232,0.25);">
+    pip install anthropic &nbsp;·&nbsp; export ANTHROPIC_API_KEY="..." &nbsp;·&nbsp; python app.py
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Style<span>Sense</span></div>
+      <p class="footer-tagline">Generative AI powered fashion intelligence for the modern wardrobe.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Product</div>
+      <ul class="footer-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#tech">Technology</a></li>
+        <li><a href="#cta">Get Started</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Developer</div>
+      <ul class="footer-links">
+        <li><a href="#">GitHub</a></li>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">API Reference</a></li>
+        <li><a href="#">Changelog</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">About</div>
+      <ul class="footer-links">
+        <li><a href="#">Anthropic Claude</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">License (MIT)</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 StyleSense. MIT License.</span>
+    <span>Powered by Claude · Anthropic</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Features showcase
+  const featureData = [
+    {
+      title: "Outfit Recommendations",
+      desc: "Complete, head-to-toe outfits tailored to your body type, occasion, weather, and aesthetic — drawing from your existing wardrobe with smart shopping suggestions for gaps.",
+      preview: `🎯 <strong style="color:var(--gold-light)">Work Presentation Look</strong>\n— Camel blazer (item_0003)\n— White Oxford tucked in (item_0001)\n— Black slim trousers (item_0004)\n— Black ankle boots (item_0007)\n\n<span style="opacity:0.6">🎨 Color story: warm neutrals ground\n   the clean white with gold warmth.\n💡 Tuck the shirt for polish.</span>`
+    },
+    {
+      title: "Color Palette Analysis",
+      desc: "Discover your ideal color story — a curated palette of 5-7 core colors, accent shades to avoid, and specific item recommendations based on color theory and your personal features.",
+      preview: `🎨 <strong style="color:var(--gold-light)">Your Warm Neutral Palette</strong>\n\nCore: Camel · Ivory · Navy\n       Sage · Warm White\nAccents: Terracotta · Rust\nAvoid:  Cool grey · Neon\n\n<span style="opacity:0.6">💡 Warm undertones suit you best.\n   Earthy tones are your power zone.</span>`
+    },
+    {
+      title: "Capsule Wardrobe Builder",
+      desc: "Design a streamlined capsule collection with 30-50 items that generate 100+ outfits. AI prioritizes versatile pieces, respects your budget, and builds on what you already own.",
+      preview: `📦 <strong style="color:var(--gold-light)">Capsule Plan ($200 budget)</strong>\n\n✅ Own: 8/12 core essentials\n🛒 Buy: 4 priority pieces\n\n1. Silk blouse — $65 (Everlane)\n2. Trench coat — $89 (Mango)\n3. Loafers — $75 (Target)\n4. Midi skirt — $49 (Zara)\n\n<span style="opacity:0.6">→ Unlocks 47 new outfit combos</span>`
+    },
+    {
+      title: "Trend Analysis",
+      desc: "Season-by-season trend reports filtered through the lens of your personal style. Discover what's worth investing in — and what trends to skip entirely.",
+      preview: `🔥 <strong style="color:var(--gold-light)">Fall 2025 — Your Edit</strong>\n\n✦ Quiet luxury suiting\n✦ Oversized blazers in camel\n✦ Wide-leg tailored trousers\n✦ Leather loafers resurgence\n\n<span style="opacity:0.6">Skip: Sheer fabrics (not your vibe)\nInvest: One great coat this season</span>`
+    },
+    {
+      title: "Outfit Critique",
+      desc: "Describe any outfit and receive a detailed critique with ratings, what works, what doesn't, and precise suggestions to elevate the look for your specific body type and occasion.",
+      preview: `🔍 <strong style="color:var(--gold-light)">Outfit Rating: 7.8/10</strong>\n\n✅ Strong: Neutral palette works\n✅ Good: Proportions balanced\n\n⚠️  Improve:\n— Swap sneakers for loafers\n— Add a belt for definition\n— Try half-tuck on the shirt\n\n<span style="opacity:0.6">→ Rating with fixes: 9.4/10</span>`
+    },
+    {
+      title: "Shopping Guides",
+      desc: "Tell StyleSense what you're looking for and receive targeted buying guides — exact specifications, recommended brands by budget, fit tips, and versatility scores.",
+      preview: `🛍️ <strong style="color:var(--gold-light)">Shopping: White Sneakers ($120)</strong>\n\nLook for:\n— Leather or vegan leather\n— Clean minimal design\n— Cushioned sole\n\nTop picks:\n1. Veja V-10 — $120 ⭐\n2. New Balance 550 — $90\n3. Common Projects Achilles — $150\n\n<span style="opacity:0.6">💡 Veja best for sustainability</span>`
+    },
+    {
+      title: "Wardrobe Gap Analysis",
+      desc: "Comprehensive analysis of your wardrobe's blind spots — underused items, missing versatile pieces, over-saturated categories, and the highest-ROI purchases to make next.",
+      preview: `📊 <strong style="color:var(--gold-light)">Wardrobe Analysis</strong>\n\n⚠️  Gaps found:\n— No white sneakers (high priority)\n— Missing: versatile midi skirt\n— Too many casual tops (8)\n\n💤 Underused gems:\n— Sage dress (worn 3x)\n   → Try with blazer + loafers\n\n<span style="opacity:0.6">Top purchase: Neutral midi skirt</span>`
+    },
+    {
+      title: "Conversational Style Chat",
+      desc: "Ask anything — and StyleSense remembers the conversation. Multi-turn dialogue with full context means follow-up questions get smarter, more personalized answers every time.",
+      preview: `💬 <strong style="color:var(--gold-light)">Style Chat</strong>\n\nYou: What should I wear to a rooftop party?\nStyleSense: For your minimalist style,\ntry the sage dress with gold hoops...\n\nYou: What if it gets cold later?\nStyleSense: Layer your camel blazer\nover the dress — perfect evening look.\n\n<span style="opacity:0.6">✦ Full context maintained</span>`
+    },
+    {
+      title: "Sustainability Mode",
+      desc: "With sustainability focus enabled, StyleSense prioritizes ethical brands, recommends second-hand sourcing, suggests investment pieces over fast fashion, and tracks cost-per-wear.",
+      preview: `🌿 <strong style="color:var(--gold-light)">Sustainability Report</strong>\n\nYour wardrobe score: 72/100\n\n✅ Everlane, Veja, Uniqlo\n⚠️  Fast fashion: 2 items flagged\n\nTop tips:\n— Buy less, invest more\n— Thrift camel coat first\n— Track cost-per-wear\n\n<span style="opacity:0.6">→ Target: 85+ eco score</span>`
+    }
+  ];
+
+  const items = document.querySelectorAll('.feature-item');
+  const title = document.getElementById('showcaseTitle');
+  const desc = document.getElementById('showcaseDesc');
+  const preview = document.getElementById('showcasePreview');
+
+  function activateFeature(idx) {
+    items.forEach(i => i.classList.remove('active'));
+    items[idx].classList.add('active');
+    const d = featureData[idx];
+    title.textContent = d.title;
+    desc.textContent = d.desc;
+    preview.innerHTML = d.preview.replace(/\n/g, '<br>');
+  }
+
+  items.forEach(item => {
+    item.addEventListener('click', () => activateFeature(parseInt(item.dataset.idx)));
+    item.addEventListener('mouseenter', () => activateFeature(parseInt(item.dataset.idx)));
+  });
+
+  // Smooth scroll for nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.boxShadow =
+      window.scrollY > 20 ? '0 4px 40px rgba(0,0,0,0.08)' : 'none';
+  });
+</script>
+</body>
+</html>
